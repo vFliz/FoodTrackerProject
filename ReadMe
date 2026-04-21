@@ -1,0 +1,204 @@
+# Leftover Food Tracker - C++ Implementation
+
+This is a complete C++ implementation of the Leftover Food Tracker project for CPSC 121L.
+
+## Project Overview
+
+The Leftover Food Tracker is a web-based application that helps users track their leftover food, analyze patterns, and get suggestions on reducing food waste. This repository contains the backend C++ implementation.
+
+## Files Included
+
+### Core Class Files
+
+1. **leftover_record.h / leftover_record.cc**
+   - Represents a single leftover food entry
+   - Stores: date, meal, food name, quantity, reason, disposal mechanism, cost
+   - Includes equality operator for duplicate detection
+
+2. **leftover_report.h / leftover_report.cc**
+   - Generates analytical reports from leftover records
+   - Calculates:
+     - Most common leftover foods
+     - Meals that produce the most leftovers
+     - Most common disposal mechanisms
+     - Total cost of leftovers
+     - Most common reasons for leftovers
+     - Suggested strategies to reduce waste
+
+3. **leftover_tracker.h / leftover_tracker.cc**
+   - Main tracker class that manages all records
+   - Features:
+     - Add records (with duplicate prevention)
+     - Delete records (extra credit feature)
+     - Retrieve all records
+     - Generate reports
+
+### Supporting Files
+
+4. **backend_integration_examples.cc**
+   - Example code showing how to integrate with the Crow web framework
+   - Includes implementations for all 6 features:
+     - Feature 1: Add records
+     - Feature 2: Get records
+     - Feature 3: Generate report
+     - Feature 4: Write records to file
+     - Feature 5: Load records from file
+     - Feature 6: Delete records (extra credit)
+
+5. **test_demo.cc**
+   - Standalone demonstration program
+   - Shows all functionality working together
+
+6. **Makefile**
+   - Compilation instructions for the project
+
+## Class Design
+
+### LeftoverRecord Class
+
+**Member Variables:**
+- `std::string date_`
+- `std::string meal_`
+- `std::string food_name_`
+- `double qty_in_oz_`
+- `std::string leftover_reason_`
+- `std::string disposal_mechanism_`
+- `double cost_`
+
+**Member Functions:**
+- Constructors (default and parameterized)
+- Accessor (getter) functions for all member variables
+- Mutator (setter) functions for all member variables
+- `operator==` for comparing records (used in duplicate detection)
+
+### LeftoverReport Class
+
+**Member Variables:**
+- `std::vector<LeftoverRecord> records_` - The records to analyze
+- Cached analysis results (most common items, total cost, etc.)
+
+**Member Functions:**
+- Constructors (default and parameterized with records)
+- `MostCommonLeftovers()` - Returns vector of most common food items
+- `MostLeftoverProducingMeals()` - Returns meals producing most leftovers
+- `MostCommonLeftoverReasons()` - Returns most frequent reasons
+- `MostCommonDisposalMechanisms()` - Returns most common disposal methods
+- `SuggestedStrategies()` - Returns strategy suggestions based on reasons
+- `TotalCostOfLeftovers()` - Returns total cost across all records
+- `AnalyzeRecords()` - Private helper that performs all analysis
+
+### LeftoverTracker Class
+
+**Member Variables:**
+- `std::vector<LeftoverRecord> records_` - Stores all leftover records
+
+**Member Functions:**
+- `AddRecord(const LeftoverRecord&)` - Adds record, returns false if duplicate
+- `DeleteRecord(const LeftoverRecord&)` - Deletes record, returns false if not found
+- `GetRecords()` - Returns all stored records
+- `GetLeftoverReport()` - Generates and returns a report
+
+## Strategy Suggestion Logic
+
+The system suggests strategies based on the most common leftover reason:
+
+- **If "Expired"**: Suggests "Donate before expiration"
+- **If "Tastes bad"**: Suggests "Buy less food"
+- **If "Too much left overs"**: Suggests "Buy less food" AND "Cook small servings"
+- **If NOT "Expired"**: Also suggests "Recycle left overs"
+
+## Compilation and Running
+
+### Compile the project:
+```bash
+make
+```
+
+### Run the demo:
+```bash
+make run
+```
+or
+```bash
+./test_demo
+```
+
+### Clean build artifacts:
+```bash
+make clean
+```
+
+## Integration with Backend
+
+The `backend_integration_examples.cc` file shows how to integrate these classes with the Crow web framework backend. Key integration points:
+
+1. **LeftoverTrackerBackend class** should have a member variable:
+   ```cpp
+   LeftoverTracker leftover_tracker_;
+   ```
+
+2. **Converting between formats:**
+   - `QueryStringToLeftoverRecord()` - Converts web form data to LeftoverRecord
+   - `LeftoverRecordToCrowJSON()` - Converts LeftoverRecord to JSON for web
+   - `LeftoverReportToCrowJSON()` - Converts LeftoverReport to JSON for web
+   - `SerializeLeftoverRecordToJSON()` - Writes record to JSON file
+   - `DeserializeLeftoverRecordFromJSON()` - Reads record from JSON file
+
+## Features Implemented
+
+✅ **Feature 1: Add Records** - Add new leftover entries with duplicate prevention  
+✅ **Feature 2: Get Records** - Retrieve all stored records  
+✅ **Feature 3: Generate Report** - Analyze records and produce insights  
+✅ **Feature 4: Write to File** - Save records to JSON file  
+✅ **Feature 5: Load from File** - Read previously saved records  
+✅ **Feature 6: Delete Records** - Remove specific records (extra credit)
+
+## Testing
+
+The `test_demo.cc` program demonstrates:
+- Adding multiple records
+- Duplicate detection
+- Displaying all records
+- Generating reports
+- Deleting records
+- Updating reports after changes
+
+Sample output shows:
+- Record management (add, delete)
+- Report generation with analysis
+- Proper calculation of totals and frequencies
+- Strategy suggestions based on data
+
+## Code Quality
+
+The code follows:
+- Google C++ Style Guide
+- Descriptive variable names
+- Proper commenting
+- Const correctness
+- Modern C++ (C++17) features
+- Object-oriented design principles
+
+## Design Patterns Used
+
+1. **Encapsulation** - All data members are private with public accessors
+2. **Composition** - LeftoverTracker contains LeftoverRecord objects
+3. **Single Responsibility** - Each class has one clear purpose
+4. **Data Transfer Objects** - Clean separation between data and logic
+
+## Next Steps for Full Project
+
+To complete the full web-based project:
+
+1. Copy these class files into your project repository
+2. Update `leftover_tracker_backend.h` to include the LeftoverTracker member
+3. Implement the TODO functions in `leftover_tracker_backend.cc` using the examples provided
+4. Run the unit tests: `make test_add_record`, `make test_get_records`, etc.
+5. Test the web interface at `http://localhost:18080`
+6. Run style and format checks: `make stylecheck`, `make formatcheck`
+
+## Author Notes
+
+This implementation provides a solid foundation for the project. The class design is flexible and extensible, making it easy to add new features or modify existing ones. The separation of concerns ensures that each component can be tested and maintained independently.
+
+Good luck with your project! 🎉
